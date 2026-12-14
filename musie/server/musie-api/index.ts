@@ -2,8 +2,8 @@
 // the phone, turns a mood into scored YouTube music picks, and stores playlists, history, likes and
 // scorecards in the `musie` schema.
 //
-// Secrets (Supabase Edge Function secrets): OPENAI_API_KEY, YOUTUBE_API_KEY.
-// Optional: OPENAI_MODEL (default gpt-5-mini), OPENAI_REASONING_EFFORT (default low; "none" to omit).
+// Secrets (Supabase Edge Function secrets): MUSICALLY_OPENAI_API_KEY, YOUTUBE_API_KEY.
+// Optional: MUSICALLY_OPENAI_MODEL (default gpt-6.1-terra), OPENAI_REASONING_EFFORT (default low; "none" to omit).
 // SUPABASE_DB_URL is provided by the Supabase runtime.
 //
 // Every request except /health and /register carries the device token from /register in
@@ -114,11 +114,11 @@ async function authenticate(req: Request): Promise<string> {
 // ---------- OpenAI ----------
 
 async function openai(system: string, user: unknown, schema: Record<string, unknown>): Promise<unknown> {
-  const key = Deno.env.get("OPENAI_API_KEY");
+  const key = Deno.env.get("MUSICALLY_OPENAI_API_KEY");
   if (!key) throw new HttpError(503, "Mood search is not configured on the server yet (missing OpenAI key).");
   const effort = Deno.env.get("OPENAI_REASONING_EFFORT") ?? "low";
   const request: Record<string, unknown> = {
-    model: Deno.env.get("OPENAI_MODEL") ?? "gpt-5-mini",
+    model: Deno.env.get("MUSICALLY_OPENAI_MODEL") ?? "gpt-6.1-terra",
     messages: [
       { role: "system", content: system },
       { role: "user", content: JSON.stringify(user) },
@@ -1027,7 +1027,7 @@ async function route(req: Request): Promise<Response> {
     } catch (e) {
       console.error("health db", e);
     }
-    return json({ ok: true, database, openai: Boolean(Deno.env.get("OPENAI_API_KEY")), youtube: Boolean(Deno.env.get("YOUTUBE_API_KEY")) });
+    return json({ ok: true, database, openai: Boolean(Deno.env.get("MUSICALLY_OPENAI_API_KEY")), youtube: Boolean(Deno.env.get("YOUTUBE_API_KEY")) });
   }
 
   if (method === "POST" && path === "/register") {
