@@ -287,14 +287,25 @@ struct MarqueeText: View {
 struct PlayerDock: View {
     @ObservedObject var player: PlayerController
 
+    /// Paused part-way through: the frame it stopped on is on screen. (A video that hasn't played
+    /// yet keeps the cover, which hides YouTube's own poster and button.)
+    private var pausedOnFrame: Bool { player.state == .paused && player.hasStarted }
+
     var body: some View {
         ZStack {
             YouTubePlayerView(webView: player.webView)
                 .allowsHitTesting(false)
-            // Until the video is actually playing, Musie's own cover sits over YouTube's (its big
-            // red button and title bar never show). Tap anywhere to play or pause.
-            if player.state != .playing {
+            // Before the video has started, Musie's own cover sits over YouTube's (its big red
+            // button and title bar never show). Tap anywhere to play or pause.
+            if player.state != .playing && !pausedOnFrame {
                 VideoCover(player: player)
+                    .transition(.opacity)
+            }
+            // Paused: the video stays in view, with a small pause mark in its bottom right corner.
+            if pausedOnFrame {
+                PauseBadge()
+                    .padding(10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .transition(.opacity)
             }
         }
@@ -307,7 +318,8 @@ struct PlayerDock: View {
             Haptics.press()
             player.togglePlayPause()
         }
-        .animation(.easeInOut(duration: 0.25), value: player.state == .playing)
+        .animation(.easeInOut(duration: 0.25), value: player.state)
+        .animation(.easeInOut(duration: 0.25), value: player.hasStarted)
         .accessibilityElement()
         .accessibilityLabel("Video")
         .accessibilityValue(player.state == .playing ? "Playing" : "Paused")
@@ -316,8 +328,21 @@ struct PlayerDock: View {
     }
 }
 
+/// The small pause mark on a paused video: it tells the state without hiding the picture.
+struct PauseBadge: View {
+    var body: some View {
+        Image(systemName: "pause.fill")
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 30, height: 30)
+            .background(Color.black.opacity(0.55), in: Circle())
+            .overlay(Circle().strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
+            .accessibilityHidden(true)
+    }
+}
+
 /// The song's cover, dimmed, with one round glyph in Musie's style: a spinner while it loads,
-/// pause while paused, play before it has started.
+/// play before it has started. (A paused video shows no cover: see PauseBadge.)
 struct VideoCover: View {
     @ObservedObject var player: PlayerController
 
@@ -341,8 +366,6 @@ struct VideoCover: View {
                 switch player.state {
                 case .loading, .buffering:
                     ProgressView().tint(.white).controlSize(.regular)
-                case .paused:
-                    Image(systemName: "pause.fill").font(.system(size: 24, weight: .bold))
                 default:
                     Image(systemName: "play.fill").font(.system(size: 24, weight: .bold)).offset(x: 2)
                 }
