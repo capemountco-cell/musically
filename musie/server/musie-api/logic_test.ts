@@ -544,3 +544,25 @@ Deno.test("auto mix leaves out every liked song, any take of it", () => {
   assertEquals(isLiked({ title: "Too Good at Goodbyes", artist: "Sam Smith" }, keys), false);
   assertEquals(isLiked({ title: "Mayores", artist: "Becky G" }, keys), false);
 });
+
+import { closestFirst, plainSearch, queryCoverage } from "./logic.ts";
+
+Deno.test("a pasted video title leads with that song, not another by the artist", () => {
+  const typed = "CHROMAZZ x YUNG LEEKS - Big Step (Official Video)";
+  const found = [
+    { title: "CHROMAZZ - Beyblade feat. YUNG LEEKS (Official Video)", channel: "Chromazz" },
+    { title: "Big Step (feat. Yung Leeks)", channel: "Chromazz - Topic" },
+  ];
+  assertEquals(closestFirst(found, typed, (x) => x).map((x) => x.title), [found[1].title, found[0].title]);
+  assert(queryCoverage(typed, found[1]) > queryCoverage(typed, found[0]));
+});
+
+Deno.test("closestFirst keeps the order of equally good matches", () => {
+  const found = [{ title: "Drake - One Dance", channel: "Drake" }, { title: "Drake - Hotline Bling", channel: "Drake" }];
+  assertEquals(closestFirst(found, "drake", (x) => x), found);
+});
+
+Deno.test("plainSearch strips a pasted title to its words", () => {
+  assertEquals(plainSearch("CHROMAZZ x YUNG LEEKS - Big Step (Official Video)"), "chromazz x yung leeks big step");
+  assertEquals(plainSearch("Beyoncé - Halo [Official Music Video] HD"), "beyoncé halo");
+});
