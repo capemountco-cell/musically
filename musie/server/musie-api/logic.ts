@@ -267,6 +267,41 @@ const PENALTIES: Array<{ pattern: RegExp; points: number; reason: string; tag: s
   { pattern: /\bremix\b/, points: 8, reason: "A remix", tag: "remix" },
 ];
 
+/** Share of the typed words found in a video's title and channel, 0 to 1 (typos allowed). */
+export function queryCoverage(query: string, c: { title: string; channel: string }): number {
+  const typed = words(query).filter((w) => !STOPWORDS.has(w));
+  if (typed.length === 0) return 1;
+  const titleWords = words(`${c.title} ${c.channel}`);
+  const scores = typed.map((t, i) => Math.max(0, ...titleWords.map((w) => wordMatch(t, w, i === typed.length - 1))));
+  if (typed.length > 1 && titleWords.join("").includes(typed.join(""))) return 1;
+  return scores.reduce((a, b) => a + b, 0) / typed.length;
+}
+
+/**
+ * Songs that hold more of what was typed come first; near-equal matches keep their order. So a
+ * pasted "Artist x Guest - Song (Official Video)" leads with that song, not another by the artist.
+ */
+export function closestFirst<T>(items: T[], query: string, named: (item: T) => { title: string; channel: string }): T[] {
+  return items
+    .map((item, i) => ({ item, i, fit: Math.round(queryCoverage(query, named(item)) * 4) }))
+    .sort((a, b) => b.fit - a.fit || a.i - b.i)
+    .map((x) => x.item);
+}
+
+/**
+ * A search stripped to its plain words: no brackets, "official video" or punctuation. For a second
+ * try when YouTube finds nothing for a pasted video title.
+ */
+export function plainSearch(query: string): string {
+  return query
+    .replace(/[\(\[][^\)\]]*[\)\]]/g, " ")
+    .replace(/\b(official|music|video|audio|lyrics?|visualizer|hd|hq|4k)\b/gi, " ")
+    .replace(/[^\p{L}\p{N}' ]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 export type SongScore = { score: number; reasons: string[]; tags: string[] };
 
 /**
@@ -276,17 +311,10 @@ export type SongScore = { score: number; reasons: string[]; tags: string[] };
  */
 export function scoreSong(query: string, c: Candidate, rank: number): SongScore {
   const typed = words(query).filter((w) => !STOPWORDS.has(w));
-  const titleWords = words(`${c.title} ${c.channel}`);
-  const joinedTitle = titleWords.join("");
   const reasons: string[] = [];
   const tags: string[] = [];
 
-  let coverage = 1;
-  if (typed.length > 0) {
-    const scores = typed.map((t, i) => Math.max(0, ...titleWords.map((w) => wordMatch(t, w, i === typed.length - 1))));
-    coverage = scores.reduce((a, b) => a + b, 0) / typed.length;
-    if (typed.length > 1 && joinedTitle.includes(typed.join(""))) coverage = 1;
-  }
+  const coverage = queryCoverage(query, c);
   let score = 15 + coverage * coverage * 60;
   if (coverage >= 0.95) reasons.push("Title matches your search");
   else if (coverage >= 0.6) reasons.push("Close match (typos allowed)");

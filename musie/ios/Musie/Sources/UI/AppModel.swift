@@ -329,12 +329,8 @@ final class AppModel: ObservableObject {
         textFocused = false
         edgeBumped = false
         pendingDelete = nil
-        // On a screen with a text field, MENU first clears what's typed (ready for a new search);
-        // a second press goes back.
-        if screen.textPrompt != nil, !text.isEmpty {
-            clearText()
-            return
-        }
+        // MENU always goes back, also with something typed: it never stops at an emptied search
+        // with the keyboard up. (The ✕ in the field clears what's typed for a new search.)
         guard stack.count > 1 else { return }
         if screen == .identify { stopListening() }
         stack.removeLast()

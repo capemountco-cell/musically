@@ -351,16 +351,13 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.screen, .main)
     }
 
-    func testMenuClearsTypedTextBeforeGoingBack() {
+    func testMenuGoesBackEvenWithTextTyped() {
         let (model, _) = makeModel()
         model.push(.search)
         model.text = "Sam Smith"
         model.menu()
-        XCTAssertEqual(model.screen, .search, "First press clears the field")
-        XCTAssertEqual(model.text, "")
-        XCTAssertTrue(model.textFocused)
-        model.menu()
-        XCTAssertEqual(model.screen, .main)
+        XCTAssertEqual(model.screen, .main, "MENU never stops at an emptied search with the keyboard up")
+        XCTAssertFalse(model.textFocused)
     }
 
     func testResultsRowsShowScoresAndPlayStartsQueue() {

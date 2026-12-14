@@ -31,6 +31,8 @@ import {
   type Candidate,
   cacheKey,
   parseSiteSearch,
+  plainSearch,
+  closestFirst,
   searchedArtist,
   artistSongOrder,
   rankArtistSongs,
@@ -172,26 +174,32 @@ async function youtube(path: string, params: Record<string, string>): Promise<Re
  * so the caller can fall back to the Data API.
  */
 async function siteSearch(query: string): Promise<Candidate[]> {
-  try {
-    const res = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" },
-      body: JSON.stringify({
-        context: { client: { clientName: "WEB", clientVersion: "2.20241201.00.00", hl: "en", gl: "US" } },
-        query,
-        params: "EgIQAQ==", // videos only
-      }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) {
-      console.error("site search error", res.status);
-      return [];
+  // YouTube now and then answers with an empty page: one more try before giving up.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 400));
+    try {
+      const res = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15" },
+        body: JSON.stringify({
+          context: { client: { clientName: "WEB", clientVersion: "2.20241201.00.00", hl: "en", gl: "US" } },
+          query,
+          params: "EgIQAQ==", // videos only
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) {
+        console.error("site search error", res.status);
+        continue;
+      }
+      const found = parseSiteSearch(await res.json()).slice(0, 20);
+      if (found.length > 0) return found;
+      console.error("site search empty", query);
+    } catch (e) {
+      console.error("site search failed", String(e));
     }
-    return parseSiteSearch(await res.json()).slice(0, 20);
-  } catch (e) {
-    console.error("site search failed", String(e));
-    return [];
   }
+  return [];
 }
 
 /**
@@ -430,7 +438,16 @@ async function songSearch(typed: string, token: string): Promise<Pick[]> {
     if (all.length > 0) return all;
   }
   const query = typed;
-  const [candidates, catalog] = [await searchYouTube(query), typedCatalog];
+  let candidates = await searchYouTube(query);
+  // Nothing for a pasted video title: try its plain words ("artist song") before giving up.
+  if (candidates.length === 0) {
+    const plain = plainSearch(query);
+    if (plain.length >= 2 && plain !== cacheKey(query)) {
+      console.error("song search empty, trying", plain);
+      candidates = await searchYouTube(plain);
+    }
+  }
+  const catalog = typedCatalog;
   const relevant = candidates.map((c, rank) => ({ c, rank })).filter((x) => scoreSong(query, x.c, x.rank).score >= MIN_SONG_SCORE);
   // First against Apple's results for the search itself; videos not found there (an artist's older
   // hits, say) are looked up one by one, a few at a time, cached.
@@ -467,7 +484,7 @@ async function songSearch(typed: string, token: string): Promise<Pick[]> {
     if (!prev || o.score > prev.o.score) best.set(key, { c, o, order: prev ? Math.min(prev.order, rank) : rank });
   }
   const kept = popularFirst(
-    [...best.values()].sort((a, b) => a.order - b.order),
+    closestFirst([...best.values()].sort((a, b) => a.order - b.order), query, (k) => ({ title: `${k.c.title} ${k.o.release!.song}`, channel: `${k.c.channel} ${k.o.release!.artist}` })),
     (k) => baseSongKey(k.o.release!.song, k.o.release!.artist),
     (k) => k.c.views,
   ).slice(0, 12);
