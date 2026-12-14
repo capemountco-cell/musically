@@ -3,7 +3,7 @@
 // scorecards in the `musie` schema.
 //
 // Secrets (Supabase Edge Function secrets): MUSICALLY_OPENAI_API_KEY, YOUTUBE_API_KEY.
-// Optional: OPENAI_MODEL (default gpt-5-mini), OPENAI_REASONING_EFFORT (default low; "none" to omit).
+// Optional: MUSICALLY_OPENAI_MODEL (default gpt-6.1-terra), OPENAI_REASONING_EFFORT (default low; "none" to omit).
 // SUPABASE_DB_URL is provided by the Supabase runtime.
 //
 // Every request except /health and /register carries the device token from /register in
@@ -118,7 +118,7 @@ async function openai(system: string, user: unknown, schema: Record<string, unkn
   if (!key) throw new HttpError(503, "Mood search is not configured on the server yet (missing OpenAI key).");
   const effort = Deno.env.get("OPENAI_REASONING_EFFORT") ?? "low";
   const request: Record<string, unknown> = {
-    model: Deno.env.get("OPENAI_MODEL") ?? "gpt-5-mini",
+    model: Deno.env.get("MUSICALLY_OPENAI_MODEL") ?? "gpt-6.1-terra",
     messages: [
       { role: "system", content: system },
       { role: "user", content: JSON.stringify(user) },
