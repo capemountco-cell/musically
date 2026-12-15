@@ -38,7 +38,7 @@ struct FriendCodeCard: View {
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .textSelection(.enabled)
-                Text("Friends type it in Musie, or scan with the iPhone camera. No account needed.")
+                Text("Friends type it in Musically, or scan with the iPhone camera. No account needed.")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.rowSubtext)
                     .fixedSize(horizontal: false, vertical: true)

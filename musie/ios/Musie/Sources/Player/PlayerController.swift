@@ -15,6 +15,9 @@ enum PlaybackState: Equatable {
 final class PlayerController: NSObject, ObservableObject {
     @Published private(set) var queue = PlayQueue()
     @Published private(set) var state: PlaybackState = .idle
+    /// True once the loaded video has actually played: a pause after that leaves a real frame on
+    /// screen, while a video that is only cued still shows YouTube's own poster and button.
+    @Published private(set) var hasStarted = false
     @Published private(set) var currentTime: Double = 0
     @Published private(set) var duration: Double = 0
     @Published private(set) var isRefilling = false
@@ -388,8 +391,10 @@ final class PlayerController: NSObject, ObservableObject {
     private func load(videoId: String, autoplay: Bool) {
         guard playerReady else {
             pendingLoad = (videoId, autoplay)
+            hasStarted = false
             return
         }
+        hasStarted = false
         js("loadMusie('\(videoId)', \(autoplay))")
     }
 
@@ -417,7 +422,9 @@ final class PlayerController: NSObject, ObservableObject {
                     state = .ended
                     advance(userInitiated: false)
                 }
-            case 1: state = .playing
+            case 1:
+                state = .playing
+                hasStarted = true
             case 2:
                 // A pause in the first seconds after leaving the screen is iOS's, not the user's.
                 if wasPlayingWhenBackgrounded, let at = backgroundedAt, Date().timeIntervalSince(at) < 4 {

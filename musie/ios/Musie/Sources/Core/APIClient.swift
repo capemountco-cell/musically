@@ -246,7 +246,7 @@ actor HTTPMusieAPI: MusieAPI {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
-            throw APIError(status: 0, message: "Can't reach Musie right now. Check your connection.")
+            throw APIError(status: 0, message: "Can't reach Musically right now. Check your connection.")
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
@@ -256,7 +256,7 @@ actor HTTPMusieAPI: MusieAPI {
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
-            throw APIError(status: status, message: "Musie got an unexpected reply from the server.")
+            throw APIError(status: status, message: "Musically got an unexpected reply from the server.")
         }
     }
 

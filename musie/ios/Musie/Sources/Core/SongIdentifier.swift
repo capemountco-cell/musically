@@ -23,7 +23,7 @@ enum IdentifyError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .noMatch: return "Couldn't recognise that song"
-        case .microphoneDenied: return "Musie needs the microphone to listen. Turn it on in Settings › Musie."
+        case .microphoneDenied: return "Musically needs the microphone to listen. Turn it on in Settings › Musically."
         case let .failed(message): return message
         }
     }
