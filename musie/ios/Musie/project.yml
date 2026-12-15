@@ -23,7 +23,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Musie
+        CFBundleDisplayName: Musically
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
@@ -57,7 +57,7 @@ targets:
     info:
       path: Generated/Widgets-Info.plist
       properties:
-        CFBundleDisplayName: Musie
+        CFBundleDisplayName: Musically
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

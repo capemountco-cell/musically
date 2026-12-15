@@ -33,7 +33,7 @@ enum Screen: Hashable {
 
     var title: String {
         switch self {
-        case .main: return "Musie"
+        case .main: return "Musically"
         case .search: return "Search"
         case let .results(r): return r.playlistName
         case .nowPlaying: return "Now Playing"
@@ -515,7 +515,7 @@ final class AppModel: ObservableObject {
                 let finding = Row(id: "loading", title: "Finding “\(typed)”…", trailing: .spinner)
                 if let live, !(live.picks.isEmpty && (liveLoading || busy != nil)) {
                     if live.picks.isEmpty {
-                        rows.append(Row(id: "none", title: "No matching songs", subtitle: "Musie only shows songs that really match"))
+                        rows.append(Row(id: "none", title: "No matching songs", subtitle: "Musically only shows songs that really match"))
                     }
                     rows += live.picks.enumerated().map { i, p in
                         Row(id: "song-\(p.id)", title: p.track.title, subtitle: p.track.channel, trailing: .chevron) { [weak self] in
@@ -594,7 +594,7 @@ final class AppModel: ObservableObject {
         case .playlists:
             var rows: [Row] = [
                 Row(id: "new", title: "New Playlist from a Mood", trailing: .chevron) { [weak self] in self?.push(.mixes) },
-                Row(id: "auto", title: "Auto Playlist from My Likes", subtitle: "Musie builds one from what you love", trailing: .chevron) { [weak self] in self?.generateMix(mood: nil) },
+                Row(id: "auto", title: "Auto Playlist from My Likes", subtitle: "Musically builds one from what you love", trailing: .chevron) { [weak self] in self?.generateMix(mood: nil) },
             ]
             rows += playlists.map { p in
                 Row(id: p.id, title: p.name, subtitle: p.id == newPlaylistId ? "Just made · \(p.trackCount) songs" : "\(p.trackCount) songs\(p.isGenerated ? " · AI playlist" : "")", trailing: .chevron) { [weak self] in self?.playPlaylist(p.id) }
@@ -659,7 +659,7 @@ final class AppModel: ObservableObject {
         case .addFriend:
             return [
                 Row(id: "field", title: Screen.addFriend.textPrompt!, isTextField: true),
-                Row(id: "camera", title: "Scanning a QR code?", subtitle: "Point your iPhone camera at your friend's Musie code"),
+                Row(id: "camera", title: "Scanning a QR code?", subtitle: "Point your iPhone camera at your friend's Musically code"),
             ]
 
         case .friendName:
@@ -715,7 +715,7 @@ final class AppModel: ObservableObject {
                     self.persist()
                     self.toast = "Recent searches cleared"
                 },
-                Row(id: "about", title: "About Musie", subtitle: "Music from YouTube · every pick scored for relevance"),
+                Row(id: "about", title: "About Musically", subtitle: "Music from YouTube · every pick scored for relevance"),
             ]
         }
     }
@@ -738,7 +738,7 @@ final class AppModel: ObservableObject {
                 rows.append(Row(id: "apple", title: "Open in Apple Music", trailing: .chevron) { UIApplication.shared.open(url) })
             }
         case .idle, .failed:
-            rows.append(Row(id: "listen", title: "Tap to Shazam", subtitle: "Musie listens for a few seconds", trailing: .chevron) { [weak self] in
+            rows.append(Row(id: "listen", title: "Tap to Shazam", subtitle: "Musically listens for a few seconds", trailing: .chevron) { [weak self] in
                 self?.startListening()
             })
         }
@@ -1635,7 +1635,7 @@ final class AppModel: ObservableObject {
     /// Text for the share sheet: the code and a link that adds you in one tap.
     var shareText: String? {
         guard let code = friendProfile?.code else { return nil }
-        return "Add me on Musie: \(FriendCode.display(code))\n\(MusieLink.add(code: code).url.absoluteString)"
+        return "Add me on Musically: \(FriendCode.display(code))\n\(MusieLink.add(code: code).url.absoluteString)"
     }
 
     private func shareCode() {

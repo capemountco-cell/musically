@@ -192,7 +192,7 @@ struct PlaylistFlow: View {
         var list = [
             Cover(id: "new", title: "New Playlist from a Mood", caption: "Type a vibe, get new songs", symbol: "plus",
                   colors: [Color(white: 0.44), Color(white: 0.23)]),
-            Cover(id: "auto", title: "Auto Playlist from My Likes", caption: "Musie builds one from what you love", symbol: "heart.fill",
+            Cover(id: "auto", title: "Auto Playlist from My Likes", caption: "Musically builds one from what you love", symbol: "heart.fill",
                   colors: [Color(red: 0.76, green: 0.27, blue: 0.42), Color(red: 0.42, green: 0.12, blue: 0.24)]),
         ]
         for p in model.playlists {

@@ -163,7 +163,7 @@ struct TitleBar: View {
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .tracking(-0.3)
                     .foregroundStyle(Theme.accentInk)
-                    .accessibilityLabel("Musie")
+                    .accessibilityLabel("Musically")
             } else {
                 Text(title)
                     .font(.system(size: 15, weight: .semibold))

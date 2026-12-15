@@ -128,7 +128,7 @@ struct NowPlayingWidget: Widget {
             PodWidgetView(entry: entry)
         }
         .configurationDisplayName("Mini Pod")
-        .description("What's playing in Musie, with the wheel's controls.")
+        .description("What's playing in Musically, with the wheel's controls.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
         .contentMarginsDisabled()
     }
@@ -197,7 +197,7 @@ struct PodScreen: View {
                         .font(.system(size: titleSize, weight: .bold))
                         .foregroundStyle(.white)
                         .lineLimit(2)
-                    Text(entry.song?.artist ?? "Open Musie to play")
+                    Text(entry.song?.artist ?? "Open Musically to play")
                         .font(.system(size: titleSize - 2))
                         .foregroundStyle(Color.white.opacity(0.75))
                         .lineLimit(1)
@@ -261,8 +261,10 @@ struct MiniWheel: View {
             Circle().strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
             if full {
                 VStack(spacing: 0) {
-                    Text("MUSIE")
+                    Text("MUSICALLY")
                         .font(.system(size: max(8, size * 0.07), weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .tracking(1.2)
                         .foregroundStyle(PodStyle.label)
                         .padding(.top, size * 0.09)
@@ -283,7 +285,7 @@ struct MiniWheel: View {
                 Link(destination: MusieLink.open.url) {
                     centre
                 }
-                .accessibilityLabel("Open Musie")
+                .accessibilityLabel("Open Musically")
             } else {
                 Button(intent: MusiePlayPauseIntent()) {
                     ZStack {
@@ -372,7 +374,7 @@ struct LargePod: View {
                             .background(Circle().fill(Color.white.opacity(0.12)))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Add friends").font(.system(size: 13, weight: .semibold))
-                            Text("Share your code in Musie › Friends").font(.system(size: 11)).foregroundStyle(Color.white.opacity(0.6))
+                            Text("Share your code in Musically › Friends").font(.system(size: 11)).foregroundStyle(Color.white.opacity(0.6))
                         }
                     }
                     .foregroundStyle(.white)
@@ -458,7 +460,7 @@ struct LockScreenSong: View {
                 .strokeBorder(.primary, lineWidth: 5)
                 .frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 1) {
-                Text(song?.title ?? "Musie")
+                Text(song?.title ?? "Musically")
                     .font(.system(size: 14, weight: .bold))
                     .lineLimit(1)
                 Text(song?.artist ?? "Nothing playing")
@@ -668,7 +670,7 @@ struct NoFriends: View {
             Spacer(minLength: 0)
             Text("No friends yet")
                 .font(.system(size: 14, weight: .bold))
-            Text("Share your code in Musie › Friends")
+            Text("Share your code in Musically › Friends")
                 .font(.system(size: 11))
                 .opacity(0.65)
         }
