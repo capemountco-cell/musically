@@ -1258,6 +1258,27 @@ final class ProfileTests: XCTestCase {
         XCTAssertNil(api.avatarUploads.last ?? Data())
     }
 
+    func testPauseSharingTogglesAndIsRemembered() {
+        let api = FakeAPI()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("musie-\(UUID().uuidString).json")
+        let settings = Settings(defaults: UserDefaults(suiteName: "musie-tests-\(UUID().uuidString)")!)
+        Haptics.enabled = false
+        let model = AppModel(api: api, settings: settings, store: LocalStore(url: url))
+        XCTAssertFalse(model.sharingPaused, "Sharing is on until paused")
+        XCTAssertEqual(model.rows(for: .friends).first { $0.id == "sharing" }?.title, "Pause Sharing")
+        model.setSharingPaused(true)
+        XCTAssertTrue(model.sharingPaused)
+        XCTAssertTrue(model.widgetSync.sharingPaused, "Nothing more goes to friends")
+        XCTAssertEqual(model.rows(for: .friends).first { $0.id == "sharing" }?.title, "Resume Sharing")
+
+        // Still paused after a relaunch.
+        let again = AppModel(api: api, settings: settings, store: LocalStore(url: url))
+        XCTAssertTrue(again.sharingPaused)
+        XCTAssertTrue(again.widgetSync.sharingPaused)
+        again.setSharingPaused(false)
+        XCTAssertFalse(again.widgetSync.sharingPaused)
+    }
+
     func testFriendsMenuOffersMusicProfile() {
         let (model, _) = makeModel()
         model.openFriends()
