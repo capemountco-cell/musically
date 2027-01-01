@@ -82,7 +82,7 @@ final class ShazamIdentifier: SongIdentifying {
             if timedOut { throw IdentifyError.noMatch }
             let ns = error as NSError
             if ns.domain == SHErrorDomain, ns.code == SHError.Code.matchAttemptFailed.rawValue {
-                throw IdentifyError.failed("Shazam isn't switched on for this build of Musie. It needs the ShazamKit service on the app's signing ID.")
+                throw IdentifyError.failed("Shazam isn't switched on for this build of Musically. It needs the ShazamKit service on the app's signing ID.")
             }
             throw IdentifyError.failed(error.localizedDescription)
         }

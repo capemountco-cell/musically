@@ -419,7 +419,7 @@ enum WidgetCommands {
 
 struct MusiePlayPauseIntent: AudioPlaybackIntent {
     static var title: LocalizedStringResource = "Play or Pause"
-    static var description: IntentDescription = IntentDescription("Plays or pauses the song in Musie.")
+    static var description: IntentDescription = IntentDescription("Plays or pauses the song in Musically.")
 
     init() {}
 
@@ -432,7 +432,7 @@ struct MusiePlayPauseIntent: AudioPlaybackIntent {
 
 struct MusieNextIntent: AudioPlaybackIntent {
     static var title: LocalizedStringResource = "Next Song"
-    static var description: IntentDescription = IntentDescription("Skips to the next song in Musie.")
+    static var description: IntentDescription = IntentDescription("Skips to the next song in Musically.")
 
     init() {}
 
@@ -445,7 +445,7 @@ struct MusieNextIntent: AudioPlaybackIntent {
 
 struct MusiePreviousIntent: AudioPlaybackIntent {
     static var title: LocalizedStringResource = "Previous Song"
-    static var description: IntentDescription = IntentDescription("Goes back to the previous song in Musie.")
+    static var description: IntentDescription = IntentDescription("Goes back to the previous song in Musically.")
 
     init() {}
 
@@ -499,7 +499,7 @@ enum LikedSongs {
 /// The heart on the Friends widget: likes the song your friend is playing, in one tap.
 struct MusieLikeFriendSongIntent: AppIntent {
     static var title: LocalizedStringResource = "Like Friend's Song"
-    static var description: IntentDescription = IntentDescription("Adds the song your friend is playing to your likes in Musie.")
+    static var description: IntentDescription = IntentDescription("Adds the song your friend is playing to your likes in Musically.")
     static var isDiscoverable = false
 
     @Parameter(title: "Video") var videoId: String
