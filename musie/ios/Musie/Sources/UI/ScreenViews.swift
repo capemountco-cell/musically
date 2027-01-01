@@ -159,11 +159,10 @@ struct TitleBar: View {
                 .frame(width: 28, alignment: .leading)
             Spacer(minLength: 0)
             if isHome {
-                Text("musie")
+                Text("musically")
                     .font(.system(size: 18, weight: .heavy, design: .rounded))
                     .tracking(-0.3)
                     .foregroundStyle(Theme.accentInk)
-                    .accessibilityLabel("Musically")
             } else {
                 Text(title)
                     .font(.system(size: 15, weight: .semibold))
