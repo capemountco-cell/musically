@@ -12,6 +12,9 @@ final class WidgetSync {
     private var lastSaved: NowPlayingSnapshot?
     private var artworkFor: String?
     private var lastShared: String?
+    /// While true, friends hear nothing new about what's playing. (The Home Screen widgets on this
+    /// phone still follow along.)
+    private(set) var sharingPaused = false
 
     init(player: PlayerController, api: MusieAPI) {
         self.player = player
@@ -72,8 +75,26 @@ final class WidgetSync {
         share(snapshot)
     }
 
+    /// Pauses or resumes sharing with friends. Pausing sends one last note that nothing is playing,
+    /// so friends aren't left looking at a song marked as playing now; resuming sends the current song.
+    func setSharingPaused(_ paused: Bool, announce: Bool = true) {
+        guard paused != sharingPaused else { return }
+        if paused {
+            if announce, var last = lastSaved, last.isPlaying {
+                last.isPlaying = false
+                share(last)
+            }
+            sharingPaused = true
+        } else {
+            sharingPaused = false
+            lastShared = nil
+            share(lastSaved)
+        }
+    }
+
     /// The server only needs to hear when the song or play/pause changes.
     private func share(_ song: NowPlayingSnapshot?) {
+        guard !sharingPaused else { return }
         let key = song.map { "\($0.videoId)|\($0.isPlaying)|\($0.title)" } ?? "none"
         guard key != lastShared else { return }
         lastShared = key

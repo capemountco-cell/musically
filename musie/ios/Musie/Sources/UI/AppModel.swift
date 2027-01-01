@@ -225,6 +225,7 @@ final class AppModel: ObservableObject {
         self.moods = MoodModel(api: api, player: player)
         local = store.load()
         playlists = local.playlists
+        widgetSync.setSharingPaused(local.sharingPaused ?? false, announce: false)
         player.onQueueChange = { [weak self] queue in
             guard let self else { return }
             self.local.queue = queue
@@ -1389,6 +1390,18 @@ final class AppModel: ObservableObject {
         return friends.isEmpty ? "Share a code, see what they play" : nil
     }
 
+    /// True while friends get no updates about what's playing.
+    var sharingPaused: Bool { local.sharingPaused ?? false }
+
+    /// Pauses or resumes telling friends what's playing. Kept between launches.
+    func setSharingPaused(_ paused: Bool) {
+        guard paused != sharingPaused else { return }
+        local.sharingPaused = paused
+        persist()
+        widgetSync.setSharingPaused(paused)
+        toast = paused ? "Sharing paused. Friends won't see what you play." : "Sharing is back on."
+    }
+
     private func friendRows() -> [Row] {
         var rows: [Row] = [
             // Your code and QR sit above these rows on the Friends screen itself.
@@ -1401,6 +1414,13 @@ final class AppModel: ObservableObject {
             Row(id: "add", title: "Add a Friend", subtitle: "Type their code or scan their QR", trailing: .chevron) { [weak self] in
                 self?.push(.addFriend)
             },
+            sharingPaused
+                ? Row(id: "sharing", title: "Resume Sharing", subtitle: "Paused · friends don't see what you play") { [weak self] in
+                    self?.setSharingPaused(false)
+                }
+                : Row(id: "sharing", title: "Pause Sharing", subtitle: "Friends stop seeing what you play") { [weak self] in
+                    self?.setSharingPaused(true)
+                },
         ]
         let sorted = friends.sorted { a, b in
             if a.live != b.live { return a.live }

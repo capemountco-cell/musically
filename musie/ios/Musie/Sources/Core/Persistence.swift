@@ -52,6 +52,8 @@ struct LocalState: Codable, Equatable {
     var lastResults: SearchResponse?
     /// Songs Shazam named, newest first. Optional so state saved by older builds still loads.
     var identifiedSongs: [IdentifiedSong]?
+    /// True while the listener has paused sharing with friends. Optional so older state still loads.
+    var sharingPaused: Bool?
 
     static let maxRecent = 8
     static let maxIdentified = 20
